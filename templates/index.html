@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Real-Time Entity Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body style="padding: 30px; font-family: sans-serif;">
+    <h2>Real-Time Top Entities</h2>
+    <canvas id="entityChart" width="1000" height="400"></canvas>
+
+    <script>
+        const ctx = document.getElementById('entityChart').getContext('2d');
+        let chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Entity Count',
+                    data: [],
+                    backgroundColor: 'rgba(75, 192, 192, 0.6)'
+                }]
+            },
+            options: {
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        function updateChart() {
+            fetch("/data")
+                .then(response => response.json())
+                .then(data => {
+                    chart.data.labels = data.entities;
+                    chart.data.datasets[0].data = data.counts;
+                    chart.update();
+                });
+        }
+
+        setInterval(updateChart, 2000);
+    </script>
+</body>
+</html>
